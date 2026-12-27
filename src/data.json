@@ -101,10 +101,9 @@
       "sendBtn": "Отправить",
       "sending": "Отправка...",
       "success": "Сообщение отправлено!",
-      "error": "Ошибка отправки. Попробуйте ещё раз.",
       "previewNotice": "Это превью: заявка никуда не отправляется."
     },
-    "footer": { "copyright": "© {year}. Designed with Data Driven Mindset." }
+    "footer": { "copyright": "© {year}. Designed with Data Driven Mindset.", "visits": "Сайт собирает статистику посещений, включая IP-адрес" }
   },
   "kg": {
     "meta": { "title": "Резюме — Өмүралиев Кутман, Data-аналитик" },
@@ -208,10 +207,9 @@
       "sendBtn": "Жөнөтүү",
       "sending": "Жөнөтүлүүдө...",
       "success": "Билдирүү жөнөтүлдү!",
-      "error": "Жөнөтүү катасы. Дагы аракет кылыңыз.",
       "previewNotice": "Бул превью: билдирүү эч жакка жөнөтүлбөйт."
     },
-    "footer": { "copyright": "© {year}. Designed with Data Driven Mindset." }
+    "footer": { "copyright": "© {year}. Designed with Data Driven Mindset.", "visits": "Сайт зыяраттардын статистикасын чогултат, анын ичинде IP-дарек" }
   },
   "en": {
     "meta": { "title": "Resume — Kutman Omuraliev, Data Analyst" },
@@ -315,9 +313,8 @@
       "sendBtn": "Send",
       "sending": "Sending...",
       "success": "Message sent!",
-      "error": "Failed to send. Please try again.",
       "previewNotice": "This is a preview: the message isn't sent anywhere."
     },
-    "footer": { "copyright": "© {year}. Designed with Data Driven Mindset." }
+    "footer": { "copyright": "© {year}. Designed with Data Driven Mindset.", "visits": "This site collects visit statistics, including IP address" }
   }
 }

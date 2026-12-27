@@ -17,7 +17,7 @@ import Contact from './components/Contact';
 import ResumePDFModal, { pdfFileName, usePdfAvailable } from './components/ResumePDFModal';
 import ResumeSheet from './components/ResumeSheet';
 import CountUp from './shared/CountUp';
-import { notifyResumeView } from './tracking';
+import { setVisitLang, startVisitTracking, trackAct } from './tracking';
 import { initAnonymousAnalytics } from './shared/analytics';
 import {
   LINKS, SITE_URLS, getInitialLang, syncLangToUrl, storage, loc, fill, careerStats,
@@ -55,6 +55,10 @@ export default function App() {
   const data = RESUME_DATA[lang] || RESUME_DATA.ru;
 
   const [isPdfOpen, setIsPdfOpen] = useState(false);
+  const openPdf = () => {
+    trackAct('pdf');
+    setIsPdfOpen(true);
+  };
   const closePdf = useCallback(() => setIsPdfOpen(false), []);
   const [expanded, setExpanded] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -64,6 +68,7 @@ export default function App() {
   /* ── Язык и тема ── */
   useEffect(() => {
     storage.set('lang', lang);
+    setVisitLang(lang);
     syncLangToUrl(lang);
     document.documentElement.lang = lang === 'kg' ? 'ky' : lang;
     document.title = data.meta.title;
@@ -87,7 +92,7 @@ export default function App() {
 
   useEffect(() => {
     if (PRINT_MODE) return;
-    notifyResumeView();
+    startVisitTracking();
     initAnonymousAnalytics();
   }, []);
 
@@ -172,7 +177,7 @@ export default function App() {
           ]}
           desktopCount={5}
           external={[{ href: SITE_URLS.services, label: data.nav.services }]}
-          action={{ label: 'PDF', icon: 'fa-file-pdf', onClick: () => setIsPdfOpen(true) }}
+          action={{ label: 'PDF', icon: 'fa-file-pdf', onClick: openPdf }}
           labels={{ theme: data.theme, themeGroup: data.nav.theme, language: data.nav.language, menu: data.nav.menu }}
           theme={theme}
           onTheme={changeTheme}
@@ -215,7 +220,7 @@ export default function App() {
               <div className="rv-item rv-up flex flex-col sm:flex-row gap-3 mt-8 mb-12 justify-center" style={{ '--i': 4 }}>
                 <button
                   type="button"
-                  onClick={() => setIsPdfOpen(true)}
+                  onClick={openPdf}
                   className="px-6 py-3 bg-blue-600/90 hover:bg-blue-500 text-white rounded-xl text-sm font-bold tracking-wide transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-500/10 hover:shadow-blue-500/20 active:scale-95"
                 >
                   <i className="fa-solid fa-file-pdf" aria-hidden="true" />
@@ -337,7 +342,7 @@ export default function App() {
               <span className="brand-mark font-bold text-xl tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">KO.</span>
             </div>
             <div className="flex justify-center flex-wrap gap-x-5 gap-y-2 text-sm mb-3">
-              <a href={SITE_URLS.services} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
+              <a href={SITE_URLS.services} target="_blank" rel="noopener" className="text-slate-400 hover:text-blue-400 transition-colors">
                 {data.contact.servicesLink}
               </a>
               <a href={LINKS.github} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-blue-400 transition-colors">
@@ -345,6 +350,7 @@ export default function App() {
               </a>
             </div>
             <p className="text-slate-500 text-sm">{fill(data.footer.copyright, { year: new Date().getFullYear() })}</p>
+            <p className="text-slate-500 text-xs mt-2 text-balance print:hidden">{data.footer.visits}</p>
           </div>
         </footer>
       </div>

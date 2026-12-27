@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { LINKS, PERSON, SITE_URLS, IS_PREVIEW, buildVCard, downloadFile, loc } from '../shared/site';
-import { sendContactForm } from '../tracking';
+import { LeadError, LeadTrap, useLeadForm } from '../shared/LeadForm';
+import { sendLead, trackAct } from '../tracking';
 import { Reveal, RevealGroup } from '../shared/Reveal';
 
 export default function Contact({ data, lang, currentRole }) {
   const c = data.contact;
   const f = data.contactForm;
-  const [form, setForm] = useState({ name: '', contact: '', message: '' });
-  const [status, setStatus] = useState(null); // null | sending | success | error | preview
+  const { form, status, error, onSubmit, field } = useLeadForm(sendLead);
   const [note, setNote] = useState('');
 
   const channels = [
@@ -25,22 +25,9 @@ export default function Contact({ data, lang, currentRole }) {
       setNote(c.previewDownload);
       return;
     }
+    trackAct('contact');
     const vcf = buildVCard({ lang, title: currentRole, url: SITE_URLS.resume });
     downloadFile(`${loc(PERSON.family, 'en')}_${loc(PERSON.given, 'en')}.vcf`, vcf, 'text/vcard;charset=utf-8');
-  };
-
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (IS_PREVIEW) {
-      setStatus('preview');
-      setTimeout(() => setStatus(null), 4000);
-      return;
-    }
-    setStatus('sending');
-    const ok = await sendContactForm(form);
-    setStatus(ok ? 'success' : 'error');
-    if (ok) setForm({ name: '', contact: '', message: '' });
-    setTimeout(() => setStatus(null), 4000);
   };
 
   return (
@@ -80,7 +67,7 @@ export default function Contact({ data, lang, currentRole }) {
         <a
           href={SITE_URLS.services}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="services-link px-5 py-3 rounded-xl bg-gradient-to-r from-blue-500/15 to-cyan-500/15 border border-blue-500/30 hover:border-blue-400 text-sm transition-all inline-flex items-center justify-center gap-3"
         >
           <i className="fa-solid fa-briefcase text-blue-400" aria-hidden="true" />
@@ -97,35 +84,30 @@ export default function Contact({ data, lang, currentRole }) {
         <h3 className="text-xl font-bold text-center mb-4">{f.title}</h3>
         <label className="sr-only" htmlFor="cf-name">{f.namePlaceholder}</label>
         <input
-          id="cf-name"
+          {...field('name')}
           type="text"
           required
           autoComplete="name"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
           placeholder={f.namePlaceholder}
           className="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
         />
         <label className="sr-only" htmlFor="cf-contact">{f.contactPlaceholder}</label>
         <input
-          id="cf-contact"
+          {...field('contact')}
           type="text"
           required
-          value={form.contact}
-          onChange={(e) => setForm({ ...form, contact: e.target.value })}
           placeholder={f.contactPlaceholder}
           className="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
         />
         <label className="sr-only" htmlFor="cf-message">{f.messagePlaceholder}</label>
         <textarea
-          id="cf-message"
+          {...field('message')}
           required
           rows={4}
-          value={form.message}
-          onChange={(e) => setForm({ ...form, message: e.target.value })}
           placeholder={f.messagePlaceholder}
           className="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors resize-none"
         />
+        <LeadTrap />
         <button
           type="submit"
           disabled={status === 'sending'}
@@ -136,7 +118,7 @@ export default function Contact({ data, lang, currentRole }) {
         </button>
         <div aria-live="polite">
           {status === 'success' && <p className="text-center text-green-400 text-sm font-medium">{f.success}</p>}
-          {status === 'error' && <p className="text-center text-red-400 text-sm font-medium">{f.error}</p>}
+          {status === 'error' && <div className="text-center"><LeadError error={error} form={form} lang={lang} /></div>}
           {status === 'preview' && <p className="text-center text-amber-400 text-sm font-medium">{f.previewNotice}</p>}
         </div>
       </form>
